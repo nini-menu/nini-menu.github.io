@@ -1,1 +1,59 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=checklists.html"><title>НИНИ</title></head><body></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>НИНИ · Чек-листы смены</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: #faf7f2; color: #1c1c1c; min-height: 100vh;
+    background-image:
+      linear-gradient(#efe9dd 1px, transparent 1px),
+      linear-gradient(90deg, #efe9dd 1px, transparent 1px);
+    background-size: 36px 36px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 24px;
+  }
+  .logo {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: #6b6f2e; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 24px; letter-spacing: 2px;
+  }
+  h1 { margin-top: 20px; font-size: 22px; letter-spacing: 2px; }
+  .subtitle { font-size: 12px; letter-spacing: 3px; color: #8a8a8a; margin-top: 6px; }
+  .links { margin-top: 40px; width: 100%; max-width: 420px; }
+  a.card {
+    display: block; text-decoration: none;
+    background: #fff; border-radius: 16px; padding: 22px 24px;
+    margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    color: #1c1c1c;
+  }
+  a.card:active { background: #f0ebdf; }
+  .role { font-size: 18px; font-weight: 800; color: #6b6f2e; }
+  .desc { font-size: 13px; color: #8a8a8a; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="logo">НИНИ</div>
+  <h1>ЧЕК-ЛИСТЫ СМЕНЫ</h1>
+  <div class="subtitle">НИ СТЫДА НИ САХАРА</div>
+
+  <div class="links">
+    <a class="card" href="waiter.html">
+      <div class="role">ОФИЦИАНТ</div>
+      <div class="desc">Подготовка зала · работа с гостями · закрытие</div>
+    </a>
+    <a class="card" href="barista.html">
+      <div class="role">БАРИСТА</div>
+      <div class="desc">Подготовка рабочего места · уборка бара</div>
+    </a>
+    <a class="card" href="cashier.html">
+      <div class="role">КАССИР</div>
+      <div class="desc">Общее открытие · касса · контроль в течение дня · закрытие</div>
+    </a>
+  </div>
+</body>
+</html>

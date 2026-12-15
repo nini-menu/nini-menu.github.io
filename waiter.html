@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>НИНИ · Чек-лист · Официант</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: #faf7f2; color: #1c1c1c;
+    background-image:
+      linear-gradient(#efe9dd 1px, transparent 1px),
+      linear-gradient(90deg, #efe9dd 1px, transparent 1px);
+    background-size: 36px 36px;
+    padding-bottom: 120px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: #6b6f2e; color: #fff;
+    padding: 18px 20px 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.15);
+  }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: 3px; }
+  .subtitle { font-size: 12px; letter-spacing: 2px; opacity: .85; margin-top: 2px; }
+  .progress-wrap { margin-top: 12px; background: rgba(255,255,255,.25); border-radius: 99px; height: 10px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #f3c6d3; border-radius: 99px; transition: width .3s; width: 0%; }
+  .progress-text { font-size: 12px; margin-top: 6px; opacity: .95; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .field { margin-bottom: 14px; }
+  label { font-size: 13px; font-weight: 600; color: #555; display: block; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; padding: 12px 14px; font-size: 16px;
+    border: 2px solid #e0d9cb; border-radius: 12px; background: #fff; color: #1c1c1c;
+  }
+  .tabs { display: flex; gap: 8px; margin: 14px 0; }
+  .tab {
+    flex: 1; padding: 10px; border-radius: 12px; border: 2px solid #6b6f2e;
+    background: #fff; color: #6b6f2e; font-weight: 700; font-size: 15px; text-align: center;
+  }
+  .tab.active { background: #6b6f2e; color: #fff; }
+  .section {
+    background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .section h2 { font-size: 16px; color: #6b6f2e; margin-bottom: 4px; }
+  .section .time { font-size: 12px; color: #999; margin-bottom: 10px; }
+  .item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 8px; border-radius: 10px; margin-bottom: 4px;
+    background: #faf7f2; cursor: pointer; user-select: none;
+  }
+  .item:active { background: #f0ebdf; }
+  .check {
+    min-width: 26px; height: 26px; border-radius: 8px;
+    border: 2px solid #c9c4b8; background: #fff; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; font-weight: 800;
+  }
+  .item.done .check { background: #6b6f2e; border-color: #6b6f2e; }
+  .item.done .txt { color: #9a9789; text-decoration: line-through; }
+  .txt { font-size: 15px; line-height: 1.4; }
+  .actions { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+    background: rgba(250,247,242,.97); border-top: 1px solid #e0d9cb;
+    padding: 12px 16px; display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 15px; border: none; border-radius: 14px;
+    font-size: 16px; font-weight: 700;
+  }
+  .btn-report { background: #6b6f2e; color: #fff; }
+  .btn-reset { background: #fff; color: #b04040; border: 2px solid #e5c5c5; flex: 0 0 110px; }
+  .toast {
+    position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+    background: #1c1c1c; color: #fff; padding: 12px 22px; border-radius: 99px;
+    font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 20;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">НИНИ · ЧЕК-ЛИСТ · ОФИЦИАНТ</div>
+  <div class="subtitle">НИ СТЫДА НИ САХАРА</div>
+  <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+  <div class="progress-text" id="barText">0 из 0</div>
+</header>
+
+<div class="wrap">
+  <div class="field">
+    <label>Ваше имя</label>
+    <input type="text" id="empName" placeholder="Например: Мария">
+  </div>
+  <div class="field">
+    <label>Дата смены</label>
+    <input type="date" id="shiftDate">
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-mode="open" onclick="setMode('open')">ОТКРЫТИЕ</div>
+    <div class="tab" data-mode="close" onclick="setMode('close')">ЗАКРЫТИЕ</div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-report" onclick="makeReport()">Отчёт в группу</button>
+  <button class="btn btn-reset" onclick="resetAll()">Сброс</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {
+  "open": [
+    {
+      "t": "Официант — подготовка зала",
+      "time": "7:10–7:50",
+      "items": [
+        "Протереть пыль: подоконники, полки, зеркало",
+        "Обработать столы и стулья антисептиком",
+        "Почистить диванчики",
+        "Продезинфицировать детский столик",
+        "Наточить карандаши",
+        "Натереть QR-коды",
+        "Проверить, что все столы и стулья стоят ровно и не шатаются",
+        "Проверить вазы: чистые, без завявших цветов",
+        "Графины и стаканы чистые, натёртые; налить в графины тёплую воду. Воду менять ежедневно",
+        "Подготовить столовые наборы, натереть посуду",
+        "Проверить расходники: чёрные салфетки, средство для полировки, антисептик, средство для всех поверхностей",
+        "Проверить гардероб: вешалки чистые, вещи развешаны",
+        "В течение смены контролировать состояние зала по данным пунктам"
+      ]
+    },
+    {
+      "t": "Официант — работа с гостями",
+      "time": "в течение смены",
+      "items": [
+        "Находиться в зале, отвечать на вопросы и потребности гостей",
+        "Консультировать и помогать гостям с выбором напитков и позиций меню",
+        "Представляться гостям: «Меня зовут …, я ваш официант, по всем вопросам обращайтесь»",
+        "Информировать гостей: туалетная комната находится за шторой",
+        "Информировать гостей: гардероб находится на входе, там можно оставить верхнюю одежду",
+        "Если не знаете ответ или возникла конфликтная ситуация: «Одну минуту, я уточню у кассира/кухни и вернусь к вам с ответом»",
+        "В течение дня следить за чистотой зала"
+      ]
+    }
+  ],
+  "close": [
+    {
+      "t": "Официант",
+      "time": "19:30–20:30",
+      "items": [
+        "Вымыть столы и стулья с дезинфицирующим средством",
+        "Диванчики — моющим средством, убрать крошки между сиденьями",
+        "Протереть пыль на подоконниках и полках",
+        "Вымыть и продезинфицировать детский столик и стулья",
+        "Принести всю чистую посуду",
+        "Проверить: столовые наборы собраны, стаканы и графины натёрты, салфетки на столах",
+        "Проверить, что столы и стулья стоят ровно и не шатаются"
+      ]
+    }
+  ]
+};
+
+let mode = "open";
+let state = { name: "", date: "", checks: {} };
+
+const $ = id => document.getElementById(id);
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+function storageKey() {
+  return "nini-checklist-" + ($("shiftDate").value || todayStr());
+}
+
+function save() {
+  state.name = $("empName").value;
+  state.date = $("shiftDate").value;
+  localStorage.setItem(storageKey(), JSON.stringify(state));
+  localStorage.setItem("nini-last-name", state.name);
+}
+
+function load() {
+  $("shiftDate").value = todayStr();
+  $("empName").value = localStorage.getItem("nini-last-name") || "";
+  const raw = localStorage.getItem(storageKey());
+  state = raw ? JSON.parse(raw) : { name: $("empName").value, date: $("shiftDate").value, checks: {} };
+}
+
+function render() {
+  const box = $("sections");
+  box.innerHTML = "";
+  DATA[mode].forEach((sec, si) => {
+    const div = document.createElement("div");
+    div.className = "section";
+    div.innerHTML = `<h2>${sec.t}</h2><div class="time">${sec.time}</div>`;
+    sec.items.forEach((txt, ii) => {
+      const id = mode + "-" + si + "-" + ii;
+      const done = !!state.checks[id];
+      const el = document.createElement("div");
+      el.className = "item" + (done ? " done" : "");
+      el.innerHTML = `<div class="check">${done ? "✓" : ""}</div><div class="txt">${txt}</div>`;
+      el.onclick = () => {
+        state.checks[id] = !state.checks[id];
+        save(); render();
+      };
+      div.appendChild(el);
+    });
+    box.appendChild(div);
+  });
+  updateBar();
+}
+
+function updateBar() {
+  let total = 0, done = 0;
+  DATA[mode].forEach((sec, si) => sec.items.forEach((_, ii) => {
+    total++;
+    if (state.checks[mode + "-" + si + "-" + ii]) done++;
+  }));
+  const pct = total ? Math.round(done/total*100) : 0;
+  $("bar").style.width = pct + "%";
+  $("barText").textContent = (mode === "open" ? "Открытие: " : "Закрытие: ") + done + " из " + total + (pct === 100 ? " · всё выполнено ✓" : "");
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === m));
+  render();
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function makeReport() {
+  const name = $("empName").value.trim() || "Сотрудник";
+  const d = $("shiftDate").value.split("-").reverse().join(".");
+  let lines = ["ЧЕК-ЛИСТ · " + name + " · " + d, ""];
+  let totalAll = 0, doneAll = 0;
+  DATA[mode].forEach((sec, si) => {
+    let done = 0;
+    sec.items.forEach((_, ii) => { if (state.checks[mode + "-" + si + "-" + ii]) done++; });
+    totalAll += sec.items.length; doneAll += done;
+    lines.push(sec.t + " — " + done + "/" + sec.items.length);
+    sec.items.forEach((txt, ii) => {
+      const ok = state.checks[mode + "-" + si + "-" + ii];
+      lines.push((ok ? "✅ " : "❌ ") + txt);
+    });
+    lines.push("");
+  });
+  lines.push("ИТОГО: " + doneAll + "/" + totalAll + (doneAll === totalAll ? " — ВСЁ ВЫПОЛНЕНО" : ""));
+  const text = lines.join("\n");
+
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text)
+      .then(() => toast("Отчёт скопирован — вставьте в группу MAX"))
+      .catch(() => { prompt("Скопируйте отчёт:", text); });
+  }
+}
+
+function resetAll() {
+  if (!confirm("Сбросить все отметки за этот день?")) return;
+  state.checks = {};
+  save(); render();
+}
+
+$("empName").addEventListener("input", save);
+$("shiftDate").addEventListener("change", () => { load(); render(); });
+
+load();
+render();
+</script>
+</body>
+</html>
